@@ -41,11 +41,17 @@ jobs:
             continue
           fi
 
+          # Match the ARM64 executable in the Apple silicon GPU image.
+          platform="linux/amd64"
+          if [[ "$repo_name" == "vulkan-mac-silicon-gpu-stress-test" ]]; then
+            platform="linux/arm64"
+          fi
+
           if [ -d "$dir" ]; then
             if [ -f "$dir/Containerfile" ]; then
               echo "Building and pushing $repo_name"
               cd $dir
-              docker build --platform linux/amd64 \
+              docker build --platform "$platform" \
                 -t ghcr.io/${{ secrets.REGISTRY_USERNAME }}/${repo_name} \
                 --label "org.opencontainers.image.source=https://github.com/cdrage/containerfiles" \
                 -f Containerfile .
